@@ -14,86 +14,72 @@ To Illustrates how to perform time series analysis and decomposition on the Indi
 5. Display the overall results.
 
 ### PROGRAM:
-```python
 
-# Importing the required libraries
+```
+
 import pandas as pd
-from statsmodels.tsa.seasonal import seasonal_decompose
+import numpy as np
 import matplotlib.pyplot as plt
+from statsmodels.tsa.seasonal import seasonal_decompose
+import warnings
+warnings.filterwarnings("ignore")
 
-# Load the dataset
-  # Replace with the correct path to your file
-df = pd.read_csv('india-gdp.csv')
+data = pd.read_csv("results.csv")
+data['date'] = pd.to_datetime(data['date'])
 
-# Display the first 5 rows of the dataset
-print("First 5 Rows of the dataset:")
-print(df.head())
+yearly_scores = data.groupby(data['date'].dt.year)['home_score'].mean().reset_index()
+yearly_scores.rename(columns={'date': 'year', 'home_score': 'avg_home_score'}, inplace=True)
 
-# Converting the 'date' column to datetime and setting it as the index
-df['date'] = pd.to_datetime(df['date'], format='%Y-%m-%d')
-df.set_index('date', inplace=True)
+yearly_scores['year'] = pd.to_datetime(yearly_scores['year'], format='%Y')
+yearly_scores.set_index('year', inplace=True)
 
-# Filling missing values for the "tank" column (if any) using forward fill
-df['AnnualChange'] = df['AnnualChange'].fillna(method='ffill')
+decomposition = seasonal_decompose(yearly_scores['avg_home_score'], model='additive', period=1)
 
-# Performing seasonal decomposition on the "tank" feature (additive model)
-decomposition = seasonal_decompose(df['AnnualChange'], model='additive', period=7)
+plt.figure(figsize=(10, 12))
 
-# Plot and save each component separately with different colors
+plt.subplot(411)
+plt.plot(yearly_scores['avg_home_score'], label='Yearly Avg Home Score')
+plt.legend(loc='upper left')
+plt.title('Original Data')
 
-# Plot and save the observed (original) data
-plt.figure(figsize=(10, 4))
-decomposition.observed.plot(color='blue')
-plt.title('Observed')
-plt.ylabel('Observed')
-plt.savefig('observed_plot.png')
-plt.show()
-
-# Plot and save the trend component
-plt.figure(figsize=(10, 4))
-decomposition.trend.plot(color='green')
+plt.subplot(412)
+plt.plot(decomposition.trend, label='Trend', color='orange')
+plt.legend(loc='upper left')
 plt.title('Trend')
-plt.ylabel('Trend')
-plt.savefig('trend_plot.png')
-plt.show()
 
-# Plot and save the seasonal component
-plt.figure(figsize=(10, 4))
-decomposition.seasonal.plot(color='red')
-plt.title('Seasonal')
-plt.ylabel('Seasonal')
-plt.savefig('seasonal_plot.png')
-plt.show()
+plt.subplot(413)
+plt.plot(decomposition.seasonal, label='Seasonality', color='green')
+plt.legend(loc='upper left')
+plt.title('Seasonality')
 
-# Plot and save the residual component
-plt.figure(figsize=(10, 4))
-decomposition.resid.plot(color='purple')
-plt.title('Residual')
-plt.ylabel('Residual')
-plt.savefig('residual_plot.png')
+plt.subplot(414)
+plt.plot(decomposition.resid, label='Residuals', color='red')
+plt.legend(loc='upper left')
+plt.title('Residuals')
+
+plt.tight_layout()
 plt.show()
 
 ```
+
 ### OUTPUT:
-FIRST FIVE ROWS:
 
-![Screenshot 2024-09-23 104448](https://github.com/user-attachments/assets/b92cf3dd-86b0-450b-a800-22d366ff9e15)
+## Orginial data:
 
-SEASONAL PLOT REPRESENTATION :
+<img width="1206" height="372" alt="image" src="https://github.com/user-attachments/assets/ffa8cfa1-4123-45b1-8442-c373ebc250b8" />
 
-![Screenshot 2024-09-23 104531](https://github.com/user-attachments/assets/369876a5-39a1-414c-aa0c-6e566e272bb8)
+## Trend plot:
 
-TREND PLOT REPRESENTATION :
+<img width="1204" height="379" alt="image" src="https://github.com/user-attachments/assets/a1a3f446-184a-41a7-b97b-3abd873dade8" />
 
-![Screenshot 2024-09-23 104516](https://github.com/user-attachments/assets/f2c908f1-64a2-4598-b6b5-5fd187bdb3e1)
+##  Seasonality plot:
 
-PLOTTING THE DATA:
+<img width="1258" height="365" alt="image" src="https://github.com/user-attachments/assets/54e50d54-62ad-4f7f-950f-813ce4480a03" />
 
-![Screenshot 2024-09-23 104547](https://github.com/user-attachments/assets/6330f7e0-125e-4d67-a0a4-decf2991f953)
+##  Residual plot:
 
-OVERAL REPRESENTATION:
+<img width="1253" height="378" alt="image" src="https://github.com/user-attachments/assets/4dee3e31-54e8-45a5-8340-27c8a346ab3e" />
 
-![Screenshot 2024-09-23 104506](https://github.com/user-attachments/assets/22088370-0263-496a-b9c1-39a3b93f6a05)
 
 ### RESULT:
 Thus we have created the python code for the time series analysis and decomposition.
